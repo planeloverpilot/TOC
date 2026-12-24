@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Turing Machine - String Reversal</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Turing Machine for String Reversal</h1>
+      <p class="subtitle">BCS503 Theory of Computation — M = (Q, Σ, Γ, δ, q0, B, F)</p>
+    </header>
+
+    <section class="card controls-card">
+      <div class="input-group">
+        <label for="alphabetInput">Alphabet Σ:</label>
+        <input type="text" id="alphabetInput" value="a, b" placeholder="e.g. a, b, c, d or abcd">
+        <button id="applyAlphabetBtn" class="btn">Build Machine</button>
+        <button id="matchInputBtn" class="btn" title="Set Σ to all characters in the input string">Use Input Letters</button>
+      </div>
+
+      <div class="input-group">
+        <label for="tapeInput">Input String w ∈ {a, b}*:</label>
+        <input type="text" id="tapeInput" value="aab" placeholder="e.g. aab, 1011, abcde">
+        <button id="loadBtn" class="btn primary">Load Tape</button>
+      </div>
+
+      <p id="alphabetFeedback" class="rule-feedback compact-feedback" aria-live="polite"></p>
+
+      <div class="action-group">
+        <button id="stepBtn" class="btn">Next Move (⊢)</button>
+        <button id="runBtn" class="btn success">Run</button>
+        <button id="pauseBtn" class="btn warning" disabled>Pause</button>
+        <button id="resetBtn" class="btn danger">Reset</button>
+        <div class="speed-control">
+          <label for="speedRange">Speed:</label>
+          <input type="range" id="speedRange" min="50" max="1000" value="350">
+        </div>
+      </div>
+    </section>
+
+    <section class="card status-card">
+      <div class="status-grid">
+        <div class="stat-box">
+          <span class="stat-label">Current State (q)</span>
+          <span id="stateDisplay" class="stat-value">q0</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Total Moves</span>
+          <span id="stepDisplay" class="stat-value">0</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Machine Status</span>
+          <span id="statusDisplay" class="stat-value badge ready">Ready</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Reversed String (wᴿ)</span>
+          <span id="outputDisplay" class="stat-value">-</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card tape-card">
+      <h2>Tape Configuration</h2>
+      <div id="tapeContainer" class="tape-container"></div>
+    </section>
+
+    <section class="grid-two">
+      <div class="card">
+        <h2>Formal Definition (7-Tuple)</h2>
+        <ul class="tuple-list">
+          <li><strong>Q:</strong> <span id="defQ"></span></li>
+          <li><strong>Σ:</strong> <span id="defSigma"></span></li>
+          <li><strong>Γ:</strong> <span id="defGamma"></span></li>
+          <li><strong>q0:</strong> <span id="defQ0">q0</span></li>
+          <li><strong>B:</strong> <span id="defBlank"></span></li>
+          <li><strong>F:</strong> <span id="defF"></span></li>
+          <li><strong>|δ|:</strong> <span id="defDeltaCount"></span></li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>Transition Trace & Instantaneous Descriptions (ID)</h2>
+        <div class="log-wrapper">
+          <table class="log-table">
+            <thead>
+              <tr>
+                <th>Move</th>
+                <th>Transition δ(q, X)</th>
+                <th>Instantaneous Description (ID)</th>
+              </tr>
+            </thead>
+            <tbody id="logBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-header">
+        <div>
+          <h2>Live Transition Table δ(q, X) & Rule Editor</h2>
+          <p class="helper-text">Click any cell in the table to load/edit that rule, or click a state badge to toggle whether it is an accepting state (F).</p>
+        </div>
+        <div class="preset-actions">
+          <button id="presetAbBtn" class="btn btn-sm">Default {a, b}</button>
+          <button id="presetAbcBtn" class="btn btn-sm">Extended {a, b, c}</button>
+          <button id="presetBinBtn" class="btn btn-sm">Binary {0, 1}</button>
+        </div>
+      </div>
+
+      <form id="ruleForm" class="rule-editor" novalidate>
+        <div class="rule-field">
+          <label for="ruleState">State (q)</label>
+          <input type="text" id="ruleState" placeholder="e.g. q7" maxlength="16">
+        </div>
+        <div class="rule-field rule-field-sm">
+          <label for="ruleRead">Read</label>
+          <input type="text" id="ruleRead" placeholder="a" maxlength="1">
+        </div>
+        <div class="rule-field">
+          <label for="ruleNext">Next State</label>
+          <input type="text" id="ruleNext" placeholder="e.g. q7" maxlength="16">
+        </div>
+        <div class="rule-field rule-field-sm">
+          <label for="ruleWrite">Write</label>
+          <input type="text" id="ruleWrite" placeholder="X" maxlength="1">
+        </div>
+        <div class="rule-field rule-field-sm">
+          <label for="ruleDir">Move</label>
+          <select id="ruleDir">
+            <option value="R">R (Right)</option>
+            <option value="L">L (Left)</option>
+            <option value="S">S (Stay)</option>
+          </select>
+        </div>
+        <div class="rule-buttons">
+          <button type="submit" id="saveRuleBtn" class="btn primary btn-sm">Add / Update Rule</button>
+          <button type="button" id="deleteRuleBtn" class="btn danger btn-sm">Delete Rule</button>
+        </div>
+      </form>
+      <p id="ruleFeedback" class="rule-feedback" aria-live="polite"></p>
+
+      <div class="transition-wrapper">
+        <table id="transitionTable" class="transition-table"></table>
+      </div>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
